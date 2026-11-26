@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth &amp; Ledger — the Alvarez household budget</title>
+<meta name="description" content="Hearth & Ledger is the Alvarez family's household budget site: the monthly plan, the ledger, the bills and the savings goals, all in one place and all adding up.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-in">
+    <a class="brand" href="#/">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="9" fill="#2e7d4f"/><path d="M11 26.5c3.5-1.2 6-3.9 6.8-8.2 2.4 1 4 3 4.5 5.6 1.2-1 2-2.3 2.4-3.9 2 2.2 3.3 4.9 3.3 7.9 0 .4-.3.6-.7.6H11.7c-.5 0-.9-.4-.7-1z" fill="#f6c453"/><rect x="10" y="29.5" width="20" height="2.6" rx="1.3" fill="#f3ead9"/></svg>
+      <span class="brand-name">Hearth <span class="brand-amp">&amp;</span> Ledger</span>
+    </a>
+    <nav class="topnav" aria-label="Site">
+      <a href="#/" data-nav>Overview</a>
+      <a href="#/budget" data-nav>Budget</a>
+      <a href="#/ledger" data-nav>Ledger</a>
+      <a href="#/goals" data-nav>Goals</a>
+      <a href="#/bills" data-nav>Bills</a>
+    </nav>
+  </div>
+</header>
+
+<main class="sheet">
+  <div class="sheet-head">
+    <div>
+      <h1 id="page-title">Overview</h1>
+      <p class="family-line">The Alvarez household · Maya, Daniel, Sofia (9) and Leo (6) · All figures in US dollars</p>
+    </div>
+    <div class="month-pick" role="group" aria-label="Month">
+      <button type="button" id="month-back" aria-label="Previous month">‹</button>
+      <span id="month-name">November 2026</span>
+      <button type="button" id="month-fwd" aria-label="Next month">›</button>
+    </div>
+  </div>
+
+  <div id="view"></div>
+
+  <footer class="colophon">
+    <p>Hearth &amp; Ledger — one family's money, kept in the open. The plan is reviewed together on the first Sunday of each month.</p>
+  </footer>
+</main>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
