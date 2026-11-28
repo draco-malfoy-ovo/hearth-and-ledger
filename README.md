@@ -12,12 +12,15 @@ the open. It is an entry in make.fun's
 **The five pages** (all in the top navigation, all live):
 
 - **Overview** — the month's income, spending, savings and what is
-  left to allocate; a spending donut with its legend, the five
-  tightest budget-health bars, the next bills coming out and the
-  latest activity.
+  left to allocate; a one-line bar that subtracts spending and the
+  bills still to pay from income so the headline figures can be
+  checked against each other at a glance; a spending donut with its
+  legend, the five tightest budget-health bars, the next bills
+  coming out and the latest activity.
 - **Budget** — one editable limit per category with live spent
-  figures from the ledger, plus the plan held up against the
-  50/30/20 rule of thumb.
+  figures from the ledger and a month-on-month column against the
+  other month's books, plus the plan held up against the 50/30/20
+  rule of thumb in percents and dollars.
 - **Ledger** — the month's transactions in full, with a category
   filter, a search box and an add-a-transaction form that counts
   toward every total the moment it is submitted.
@@ -31,6 +34,33 @@ Two months of books — October and November 2026 — are written out in
 full, and the month switcher in the header moves every page between
 them. No figure on screen is typed in twice: each is summed at render
 time from the rows in `app/data.js`.
+
+## Try it in 30 seconds
+
+Everything on the site is live, and three clicks prove it:
+
+1. **Read the one line on the Overview.** Income $6,940 − spent
+   $3,910 − still to pay $2,287 = **$743 left after bills**. Every
+   number in that bar is summed from the same rows as the cards
+   around it, so it can be checked against them.
+2. **Pay a bill and watch the line move.** Open *Bills & reminders*
+   and mark **Phones — BrightMobile (2 lines)** paid, then come back
+   to the Overview: still to pay drops to $2,229 and the bar now
+   reads **$801 left**. Nothing else was touched.
+
+   Before:
+
+   ![Overview before the phone bill is paid](docs/before-bill-paid.jpg)
+
+   After:
+
+   ![Overview after the phone bill is paid](docs/after-bill-paid.jpg)
+
+3. **Add a row of your own.** On the *Ledger* page, add any
+   transaction — say $10 at a bakery — and the Overview's spent
+   figure, the Budget page's category bar and the month-on-month
+   column all move by exactly that much, because none of them is
+   stored anywhere: they are all summed from the ledger, every time.
 
 ## Run it
 
@@ -53,4 +83,5 @@ make.fun library.
 - `app/charts.js` — hand-drawn SVG donut, goal rings and meters
 - `app/views.js` — the five pages as functions of the shared state
 - `app/main.js` — state, hash routing and delegated event wiring
+- `docs/` — the before/after screenshots used in “Try it in 30 seconds”
 - `vendor/makefun-frontend.ts` — the kit's library, unchanged
