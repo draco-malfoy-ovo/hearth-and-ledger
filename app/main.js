@@ -1,10 +1,11 @@
 // main.js — Hearth & Ledger's wiring.
 //
-// One state object holds everything the family can change during a
-// visit: the month on show, that month's edited limits, transactions
-// added by hand, goal top-ups and bills flipped to paid. A change
-// re-renders the current page from data.js, so the five pages can
-// never disagree with one another.
+// One state object holds everything the family can change: the month
+// on show, that month's edited limits, transactions added by hand,
+// goal top-ups and bills flipped to paid. A change re-renders the
+// current page from data.js, so the five pages can never disagree
+// with one another — and the state is kept in localStorage, so the
+// family's edits are still there after a refresh.
 
 import { BILLS, MONTHS } from './data.js';
 import { monthHeading } from './format.js';
@@ -23,10 +24,88 @@ const state = {
   addNote: ADD_HINT,
 };
 
-// Each month keeps its own set of limits, copied from the plan in
-// data.js so the originals stay untouched while the family edits.
-for (const key of Object.keys(MONTHS)) state.limits[key] = { ...MONTHS[key].budgets };
-for (const bill of BILLS) state.paidBills[bill.id] = bill.paid;
+// The books exactly as data.js prints them: each month keeps its own
+// set of limits, copied from the plan so the originals stay untouched
+// while the family edits, and every bill starts at its printed flag.
+// A first visit starts here, and so does the footer's reset link.
+function bookState() {
+  const limits = {};
+  for (const key of Object.keys(MONTHS)) limits[key] = { ...MONTHS[key].budgets };
+  const paidBills = {};
+  for (const bill of BILLS) paidBills[bill.id] = bill.paid;
+  return { monthKey: '2026-11', limits, extraRows: [], goalBoost: {}, paidBills };
+}
+
+Object.assign(state, bookState());
+
+// The family's edits are archived in the browser itself: the state
+// is written back on every render and read again on load, so paying
+// a bill or raising a limit survives a refresh. The archive carries
+// a version, so a future change of shape can simply ignore archives
+// written by this one. Storage can also be missing or refuse —
+// private windows, locked-down browsers — so every touch is wrapped
+// and the site then just runs from memory, as it did before.
+const STORE_KEY = 'hearth-ledger-books';
+const STORE_VERSION = 1;
+
+function saveBooks() {
+  try {
+    window.localStorage.setItem(STORE_KEY, JSON.stringify({
+      v: STORE_VERSION,
+      monthKey: state.monthKey,
+      limits: state.limits,
+      extraRows: state.extraRows,
+      goalBoost: state.goalBoost,
+      paidBills: state.paidBills,
+    }));
+  } catch {
+    // Nowhere to write to; this visit simply forgets on refresh.
+  }
+}
+
+function loadBooks() {
+  let saved;
+  try {
+    saved = JSON.parse(window.localStorage.getItem(STORE_KEY) ?? 'null');
+  } catch {
+    return;
+  }
+  if (!saved || saved.v !== STORE_VERSION) return;
+  // The archive is only trusted where its shape matches the books:
+  // known months and categories, plain numbers and plain flags.
+  if (saved.limits && typeof saved.limits === 'object') {
+    for (const key of Object.keys(MONTHS)) {
+      const monthLimits = saved.limits[key];
+      if (!monthLimits || typeof monthLimits !== 'object') continue;
+      for (const id of Object.keys(state.limits[key])) {
+        const value = monthLimits[id];
+        if (Number.isFinite(value) && value >= 0) state.limits[key][id] = value;
+      }
+    }
+  }
+  if (Array.isArray(saved.extraRows)) {
+    state.extraRows = saved.extraRows.filter((row) => row
+      && Object.hasOwn(MONTHS, row.month)
+      && typeof row.date === 'string'
+      && typeof row.payee === 'string'
+      && typeof row.category === 'string'
+      && typeof row.note === 'string'
+      && Number.isFinite(row.amount));
+  }
+  if (saved.goalBoost && typeof saved.goalBoost === 'object') {
+    for (const [id, value] of Object.entries(saved.goalBoost)) {
+      if (Number.isFinite(value) && value > 0) state.goalBoost[id] = value;
+    }
+  }
+  if (saved.paidBills && typeof saved.paidBills === 'object') {
+    for (const bill of BILLS) {
+      if (typeof saved.paidBills[bill.id] === 'boolean') state.paidBills[bill.id] = saved.paidBills[bill.id];
+    }
+  }
+  if (Object.hasOwn(MONTHS, saved.monthKey)) state.monthKey = saved.monthKey;
+}
+
+loadBooks();
 
 const PAGES = {
   '/': { heading: 'Overview', page: overviewPage },
@@ -51,6 +130,9 @@ function paint() {
   for (const link of document.querySelectorAll('[data-nav]')) {
     link.classList.toggle('active', link.getAttribute('href') === `#${routeNow()}`);
   }
+  // Every change funnels through paint(), so archiving here — after
+  // the render — catches each edit, however it was made.
+  saveBooks();
 }
 
 function moveMonth(step) {
@@ -107,6 +189,20 @@ document.addEventListener('click', (event) => {
   if (flip) {
     const id = flip.dataset.billFlip;
     state.paidBills[id] = !state.paidBills[id];
+    paint();
+    return;
+  }
+  if (event.target.id === 'reset-books') {
+    // Back to the books as printed: drop the archive and rebuild the
+    // state from data.js. (paint() then archives the fresh books,
+    // which is the same thing a first visit would see.)
+    try {
+      window.localStorage.removeItem(STORE_KEY);
+    } catch {
+      // Nothing to clear where storage itself is unavailable.
+    }
+    Object.assign(state, bookState());
+    state.addNote = ADD_HINT;
     paint();
     return;
   }

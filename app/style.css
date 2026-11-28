@@ -252,6 +252,46 @@ a { color: var(--green-deep); }
 
 .mini-list li:last-child { border-bottom: none; }
 
+/* ---------- the month in one line ---------- */
+
+.flow-card { border-color: var(--green); }
+
+.flow-lede { margin: 0 0 14px; font-size: 17.5px; max-width: 62ch; }
+.flow-lede strong { color: var(--green-deep); }
+
+.flow-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.flow-step { display: flex; flex-direction: column; gap: 1px; justify-content: center; }
+.flow-step strong { font-size: 23px; font-family: Georgia, "Times New Roman", serif; }
+.flow-label {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.flow-op { align-self: center; font-size: 22px; color: var(--ink-soft); font-weight: 700; }
+
+.flow-result {
+  background: var(--green-deep);
+  color: #fdf9ef;
+  border-radius: 9px;
+  padding: 6px 14px;
+  margin: -2px 0;
+}
+
+.flow-result .flow-label { color: #cfe3d2; }
+
 /* ---------- tables ---------- */
 
 .scroll-x { overflow-x: auto; }
@@ -272,6 +312,8 @@ th {
 td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 tfoot td { font-weight: 700; border-bottom: none; border-top: 2px solid var(--line); }
 td.num, th.num { text-align: right; }
+td.delta { font-weight: 600; white-space: nowrap; }
+td.delta.less { color: var(--green-deep); }
 tr.over td { background: #fdf0ec; }
 .over-text { color: var(--red); font-weight: 600; }
 .bar-cell { min-width: 130px; }

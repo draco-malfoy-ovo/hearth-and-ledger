@@ -6,9 +6,9 @@
 // on any page — a new limit, a new transaction, a paid bill, a goal
 // top-up — shows up on all the others the moment it happens.
 
-import { BILLS, CATEGORIES, FAMILY, GOALS, RULE_OF_THUMB, findCategory } from './data.js';
+import { BILLS, CATEGORIES, FAMILY, GOALS, MONTHS, RULE_OF_THUMB, findCategory } from './data.js';
 import { donut, meter, ring } from './charts.js';
-import { dueText, money, prettyDate, share } from './format.js';
+import { dueText, money, monthHeading, prettyDate, share } from './format.js';
 
 // ---------- sums every page shares ----------
 
@@ -16,16 +16,43 @@ export function incomeOf(month) {
   return month.income.reduce((sum, entry) => sum + entry.amount, 0);
 }
 
-// What the month spent in each category: the written transactions plus
-// anything the family added by hand during this visit.
-export function spentPerCategory(state, month) {
+// What a month spent in each category: its written transactions plus
+// anything the family added by hand for that month during this visit.
+export function spentForMonth(state, monthKey, month) {
   const totals = {};
   for (const category of CATEGORIES) totals[category.id] = 0;
   for (const row of month.transactions) totals[row.category] += -row.amount;
   for (const row of state.extraRows) {
-    if (row.month === state.monthKey) totals[row.category] += -row.amount;
+    if (row.month === monthKey) totals[row.category] += -row.amount;
   }
   return totals;
+}
+
+// The month on show, summed the same way.
+export function spentPerCategory(state, month) {
+  return spentForMonth(state, state.monthKey, month);
+}
+
+// The other month in the books — the one the header switcher would
+// move to — with its own per-category spend, for month-on-month
+// comparisons. Returns null if the books ever hold a single month.
+export function otherMonthSpend(state) {
+  const otherKey = Object.keys(MONTHS).find((key) => key !== state.monthKey);
+  if (!otherKey) return null;
+  const totals = spentForMonth(state, otherKey, MONTHS[otherKey]);
+  return {
+    key: otherKey,
+    name: monthHeading(otherKey).split(' ')[0],
+    totals,
+    total: CATEGORIES.reduce((sum, category) => sum + totals[category.id], 0),
+  };
+}
+
+// Bills still open in the current cycle, and what they add up to.
+// Marking one paid on the Bills page moves both at once.
+export function openBills(state) {
+  const open = BILLS.filter((bill) => !state.paidBills[bill.id]);
+  return { list: open, total: open.reduce((sum, bill) => sum + bill.amount, 0) };
 }
 
 export function spentTotal(state, month) {
@@ -76,12 +103,40 @@ export function overviewPage(state, month) {
     .slice(0, 3);
   const latest = ledgerRows(state, month).slice(0, 5);
 
+  // The month in one line: income, minus what is spent, minus what is
+  // still owed on open bills, leaves what is genuinely unspoken for.
+  // Every figure is summed from the same rows as the cards around it,
+  // so paying a bill or adding a transaction moves this bar too.
+  const open = openBills(state);
+  const leftAfterBills = income - spent - open.total;
+  const planTotal = CATEGORIES.reduce((sum, category) => sum + state.limits[category.id], 0);
+  const planGap = planTotal - spent;
+  const other = otherMonthSpend(state);
+  const spentDelta = other ? spent - other.total : 0;
+  const dueRange = open.list.length
+    ? [...open.list].sort((a, b) => (a.due < b.due ? -1 : 1)) : [];
+
   return `
   <section class="kpis">
     <article class="kpi"><span class="kpi-label">Income</span><strong>${money(income)}</strong><span class="kpi-note">${month.income.length} payments in</span></article>
     <article class="kpi"><span class="kpi-label">Spent</span><strong>${money(spent)}</strong><span class="kpi-note">${share(spent, income)} of income</span></article>
     <article class="kpi"><span class="kpi-label">Moved to goals</span><strong>${money(saved)}</strong><span class="kpi-note">${share(saved, income)} of income saved</span></article>
     <article class="kpi accent"><span class="kpi-label">Left to allocate</span><strong>${money(income - spent - saved)}</strong><span class="kpi-note">Buffer after spending &amp; saving</span></article>
+  </section>
+
+  <section class="card flow-card">
+    <h2>The month in one line</h2>
+    <p class="flow-lede">Once every open bill is paid, <strong>${money(leftAfterBills)}</strong> of the month's income is still unspoken for — and spending is running <strong>${money(Math.abs(planGap))} ${planGap >= 0 ? 'under' : 'over'} the plan</strong>.</p>
+    <div class="flow-bar">
+      <span class="flow-step"><span class="flow-label">Income</span><strong>${money(income)}</strong></span>
+      <span class="flow-op" aria-hidden="true">−</span>
+      <span class="flow-step"><span class="flow-label">Spent</span><strong>${money(spent)}</strong></span>
+      <span class="flow-op" aria-hidden="true">−</span>
+      <span class="flow-step"><span class="flow-label">Still to pay</span><strong>${money(open.total)}</strong></span>
+      <span class="flow-op" aria-hidden="true">=</span>
+      <span class="flow-step flow-result"><span class="flow-label">Left after bills</span><strong>${money(leftAfterBills)}</strong></span>
+    </div>
+    <p class="card-foot">Check it against the cards: the plan — the nine category limits on the Budget page added up — is ${money(planTotal)}, so ${money(Math.abs(planGap))} of it is ${planGap >= 0 ? 'still unused' : 'already overshot'}. “Still to pay” is the ${open.list.length} open bills in the current cycle${dueRange.length ? `, due between ${prettyDate(dueRange[0].due)} and ${prettyDate(dueRange[dueRange.length - 1].due)}` : ''}; it is a different question from “Left to allocate” above, which subtracts the ${money(saved)} moved to goals instead of the bills. Mark a bill paid on the Bills page and this line moves with it.${other ? ` Spending is ${money(Math.abs(spentDelta))} ${spentDelta >= 0 ? 'more' : 'less'} than ${other.name}'s ${money(other.total)}.` : ''}</p>
   </section>
 
   <section class="pair">
@@ -138,15 +193,18 @@ export function budgetPage(state, month) {
     { label: 'Savings', planned: month.savedToGoals, guide: RULE_OF_THUMB.savings, color: '#2e7d4f' },
   ];
 
+  const other = otherMonthSpend(state);
   const bodyRows = CATEGORIES.map((category) => {
     const limit = state.limits[category.id];
     const used = totals[category.id];
     const over = used > limit;
+    const delta = other ? used - other.totals[category.id] : 0;
     return `<tr class="${over ? 'over' : ''}">
       <td><span class="dot" style="background:${category.color}"></span>${category.label}</td>
       <td><span class="tag">${category.kind === 'need' ? 'Need' : 'Want'}</span></td>
       <td><label class="limit-box">$<input type="number" min="0" step="10" value="${limit}" data-limit-for="${category.id}" aria-label="Monthly limit for ${category.label}"></label></td>
       <td>${money(used)}</td>
+      ${other ? `<td class="delta ${delta < 0 ? 'less' : ''}">${delta === 0 ? '—' : `${delta > 0 ? '+' : '−'}${money(Math.abs(delta))}`}</td>` : ''}
       <td class="${over ? 'over-text' : ''}">${over ? `−${money(used - limit)} over` : money(limit - used)}</td>
       <td class="bar-cell">${meter(limit > 0 ? used / limit : 0, over ? '#c0392b' : category.color)}</td>
     </tr>`;
@@ -158,12 +216,12 @@ export function budgetPage(state, month) {
     <p class="lede">Set a new limit for any category and the whole plan rebalances around it. Spent figures are live from the ledger.</p>
     <div class="scroll-x">
       <table class="plan-table">
-        <thead><tr><th>Category</th><th>Kind</th><th>Monthly limit</th><th>Spent</th><th>Remaining</th><th class="bar-cell">Progress</th></tr></thead>
+        <thead><tr><th>Category</th><th>Kind</th><th>Monthly limit</th><th>Spent</th>${other ? `<th>Vs ${other.name}</th>` : ''}<th>Remaining</th><th class="bar-cell">Progress</th></tr></thead>
         <tbody>${bodyRows}</tbody>
-        <tfoot><tr><td colspan="2">Plan total</td><td>${money(planTotal)}</td><td>${money(spent)}</td><td>${money(planTotal - spent)}</td><td></td></tr></tfoot>
+        <tfoot><tr><td colspan="2">Plan total</td><td>${money(planTotal)}</td><td>${money(spent)}</td>${other ? `<td>${spent - other.total === 0 ? '—' : `${spent - other.total > 0 ? '+' : '−'}${money(Math.abs(spent - other.total))}`}</td>` : ''}<td>${money(planTotal - spent)}</td><td></td></tr></tfoot>
       </table>
     </div>
-    <p class="card-foot">Income is ${money(income)}; the plan leaves ${money(income - planTotal - month.savedToGoals)} unassigned after limits and the ${money(month.savedToGoals)} moved to goals.</p>
+    <p class="card-foot">Income is ${money(income)}; the plan leaves ${money(income - planTotal - month.savedToGoals)} unassigned after limits and the ${money(month.savedToGoals)} moved to goals.${other ? ` Against ${other.name}, spending is ${money(Math.abs(spent - other.total))} ${spent - other.total >= 0 ? 'higher' : 'lower'} overall — the “Vs ${other.name}” column shows which categories moved.` : ''}</p>
   </section>
 
   <section class="card">
@@ -173,7 +231,7 @@ export function budgetPage(state, month) {
       ${guideRows.map((row) => {
         const pct = income > 0 ? (row.planned / income) * 100 : 0;
         return `<li>
-          <span class="guide-head"><strong>${row.label}</strong><span>${pct.toFixed(0)}% planned · guide ${row.guide}%</span></span>
+          <span class="guide-head"><strong>${row.label}</strong><span>${pct.toFixed(0)}% planned · guide ${row.guide}% · ${money(row.planned)} planned of a ${money((income * row.guide) / 100)} guide</span></span>
           <span class="guide-row"><span class="guide-tag">Plan</span>${meter(pct / 100, row.color)}</span>
           <span class="guide-row"><span class="guide-tag">Guide</span>${meter(row.guide / 100, '#cbbfa9')}</span>
         </li>`;
