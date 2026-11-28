@@ -61,3 +61,46 @@ export function meter(fraction, color) {
   const width = (clamp(fraction, 0, 1) * 100).toFixed(1);
   return `<span class="meter"><span class="meter-fill" style="width:${width}%;background:${color}"></span></span>`;
 }
+
+// Cumulative spending curves for two months, day by day. `series` is
+// [{ label, color, points: [[day, cumulative], ...] }] over a shared
+// day axis; each line is labelled at its end with its month total, so
+// the picture reads without a legend hunt. Gridlines every $1,000.
+export function curveChart(series, width = 1040, height = 252) {
+  const padL = 56, padR = 128, padT = 14, padB = 28;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+  const maxDay = Math.max(...series.map((s) => s.points[s.points.length - 1][0]));
+  const maxVal = Math.max(...series.map((s) => s.points[s.points.length - 1][1]));
+  const yTop = Math.max(1000, Math.ceil(maxVal / 1000) * 1000);
+  const x = (day) => padL + (day / maxDay) * plotW;
+  const y = (value) => padT + plotH - (value / yTop) * plotH;
+
+  const grid = [];
+  for (let v = 0; v <= yTop; v += 1000) {
+    grid.push(
+      `<line x1="${padL}" y1="${y(v)}" x2="${padL + plotW}" y2="${y(v)}" class="curve-grid"></line>` +
+      `<text x="${padL - 8}" y="${y(v) + 4}" text-anchor="end" class="curve-axis">${money(v)}</text>`,
+    );
+  }
+  for (const day of [1, 10, 20, maxDay]) {
+    grid.push(`<text x="${x(day)}" y="${height - 8}" text-anchor="middle" class="curve-axis">${day}</text>`);
+  }
+
+  const lines = series.map((s) => {
+    const pts = s.points.map(([day, value]) => `${x(day).toFixed(1)},${y(value).toFixed(1)}`).join(' ');
+    const [lastDay, lastVal] = s.points[s.points.length - 1];
+    return (
+      `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"></polyline>` +
+      `<circle cx="${x(lastDay)}" cy="${y(lastVal)}" r="4" fill="${s.color}"></circle>` +
+      `<text x="${x(lastDay) + 10}" y="${y(lastVal) + 4}" class="curve-end" fill="${s.color}">${s.label} ${money(lastVal)}</text>`
+    );
+  });
+
+  return (
+    `<svg class="curve" viewBox="0 0 ${width} ${height}" role="img" ` +
+    `aria-label="Cumulative spending by day: ${series.map((s) => `${s.label} ${money(s.points[s.points.length - 1][1])}`).join(', ')}">` +
+    grid.join('') + lines.join('') +
+    `</svg>`
+  );
+}

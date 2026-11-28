@@ -14,6 +14,8 @@
   --green-deep: #1f5c39;
   --gold: #e9b44c;
   --red: #c0392b;
+  --warn: #b3541e;
+  --amber: #d97706;
   --track: #eee5d8;
   --radius: 14px;
   --shadow: 0 1px 2px rgba(64, 48, 20, 0.05), 0 8px 24px rgba(64, 48, 20, 0.06);
@@ -408,6 +410,121 @@ tr.over td { background: #fdf0ec; }
 .bill-row.settled { opacity: 0.62; }
 .bill-row.settled .bill-amount { text-decoration: line-through; }
 
+/* ---------- due-soon warning ---------- */
+
+.due-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #fdf3e0;
+  border: 1px solid #ecd9ac;
+  border-left: 5px solid var(--amber);
+  border-radius: 12px;
+  padding: 11px 16px;
+  margin-bottom: 18px;
+  font-size: 14.5px;
+}
+
+.due-alert strong { color: var(--warn); }
+.due-alert a { margin-left: auto; font-weight: 600; }
+
+.tag.warn { background: #f7e3c3; color: #7a4416; }
+
+.bill-row.due-soon { border-left: 4px solid var(--amber); padding-left: 12px; }
+.bill-row.overdue { border-left: 4px solid var(--red); padding-left: 12px; }
+.bill-row.due-soon .bill-amount, .bill-row.overdue .bill-amount { color: var(--warn); }
+
+.health-row.tight .health-figures { color: var(--warn); }
+
+/* ---------- the month's story ---------- */
+
+.story-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+
+.story-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+}
+
+.story-kicker {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.story-big { display: block; font-size: 23px; font-family: Georgia, "Times New Roman", serif; margin-bottom: 6px; }
+.story-card p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.story-card p + p { margin-top: 6px; }
+
+.story-lines { list-style: none; margin: 0 0 6px; padding: 0; font-size: 14px; }
+.story-lines li { padding: 3px 0; border-bottom: 1px dashed var(--line); }
+.story-lines li:last-child { border-bottom: none; }
+
+/* ---------- cumulative curve ---------- */
+
+.curve { width: 100%; height: auto; display: block; }
+.curve-grid { stroke: var(--track); stroke-width: 1; }
+.curve-axis { font-size: 12.5px; fill: var(--ink-soft); }
+.curve-end { font-size: 15px; font-weight: 700; font-family: Georgia, "Times New Roman", serif; }
+
+/* ---------- two months side by side ---------- */
+
+.vs-list { display: flex; flex-direction: column; }
+.vs-row { padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.vs-row:last-child { border-bottom: none; }
+.vs-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 14.5px; }
+.vs-bar { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.vs-bar .meter { flex: 1; }
+.vs-tag { width: 34px; flex: none; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); font-weight: 600; }
+.vs-amt { width: 88px; flex: none; text-align: right; font-weight: 600; font-size: 14px; }
+
+/* ---------- what-if ---------- */
+
+.whatif-controls { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; }
+
+.whatif-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.whatif-controls select {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14.5px;
+  color: var(--ink);
+  background: #fff;
+}
+
+.whatif-controls input[type="range"] { width: 170px; accent-color: var(--green); }
+
+.whatif-verdict { font-size: 16.5px; margin: 14px 0 0; max-width: 68ch; }
+.whatif-verdict strong { color: var(--green-deep); }
+
+/* ---------- sinking funds ---------- */
+
+.fund-list { list-style: none; margin: 0; padding: 0; }
+.fund-list li { padding: 11px 0; border-bottom: 1px dashed var(--line); }
+.fund-list li:last-child { border-bottom: none; }
+.fund-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 3px; }
+.fund-head span { color: var(--ink-soft); font-size: 14px; }
+.fund-note { display: block; font-size: 13.5px; margin-bottom: 7px; }
+.fund-figures { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 6px; font-size: 13.5px; font-weight: 600; }
+.fund-ok { color: var(--green-deep); }
+.fund-short { color: var(--red); }
+
 /* ---------- footer ---------- */
 
 .colophon { color: var(--ink-soft); font-size: 13.5px; text-align: center; padding-top: 8px; }
@@ -417,6 +534,7 @@ tr.over td { background: #fdf0ec; }
 @media (max-width: 900px) {
   .kpis { grid-template-columns: repeat(2, 1fr); }
   .pair, .goal-grid { grid-template-columns: 1fr; }
+  .story-grid { grid-template-columns: 1fr; }
   .add-grid { grid-template-columns: 1fr 1fr; }
   .add-grid .wide { grid-column: span 2; }
 }

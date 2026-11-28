@@ -144,5 +144,31 @@ export const GOALS = [
   },
 ];
 
+// Bills that arrive once a year, paid monthly instead: each has an
+// annual amount, the month it falls due and what the family has put
+// by so far. The monthly set-aside is never stored — the Goals page
+// divides the annual amount by twelve — and every fund here is sized
+// so the set-asides that remain before the due month land exactly on
+// the annual amount. These are standing balances, like the goals'
+// saved figures, not rows in either month's ledger.
+export const SINKING_FUNDS = [
+  {
+    id: 'school-year', name: 'School year costs', annual: 900, due: '2027-09', saved: 225,
+    note: 'Fees, books and uniforms for BrightStart — the year starts in September and the bill lands all at once.',
+  },
+  {
+    id: 'holidays', name: 'Christmas & family birthdays', annual: 720, due: '2027-12', saved: 0,
+    note: 'A new fund, started this December, so next December is already paid for when it arrives.',
+  },
+  {
+    id: 'contents', name: 'Home contents insurance', annual: 360, due: '2027-08', saved: 120,
+    note: 'One annual premium in August instead of monthly instalments with fees on top.',
+  },
+  {
+    id: 'car-reg', name: 'Car registration & inspection', annual: 240, due: '2027-03', saved: 180,
+    note: 'Due every March; the winter tires were the last car surprise this family intends to have.',
+  },
+];
+
 // The rule of thumb the Budget page holds the plan up against.
 export const RULE_OF_THUMB = { needs: 50, wants: 30, savings: 20 };

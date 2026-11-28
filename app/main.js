@@ -22,6 +22,9 @@ const state = {
   ledgerFilter: 'all',
   ledgerQuery: '',
   addNote: ADD_HINT,
+  // The Goals page's what-if controls: a view setting, not book data,
+  // so it is deliberately outside the archived books below.
+  whatIf: { category: 'dining', pct: 20, goal: 'lisbon' },
 };
 
 // The books exactly as data.js prints them: each month keeps its own
@@ -147,6 +150,13 @@ function moveMonth(step) {
 // The views rebuild their controls on every render, so all listeners
 // are delegated to the document and read data-* hooks instead.
 document.addEventListener('input', (event) => {
+  // The what-if slider's percent label follows the drag live; the
+  // verdict itself repaints on release, through the change handler.
+  if (event.target.dataset?.whatif === 'pct') {
+    const label = document.getElementById('whatif-pct-label');
+    if (label) label.textContent = `${event.target.value}%`;
+    return;
+  }
   if (event.target.id === 'ledger-query') {
     state.ledgerQuery = event.target.value.toLowerCase();
     paint();
@@ -174,6 +184,15 @@ document.addEventListener('change', (event) => {
       state.limits[state.monthKey][limit.dataset.limitFor] = value;
       paint();
     }
+    return;
+  }
+  // The what-if controls on the Goals page: selects and the trim
+  // slider (which commits on release, like the limit fields).
+  const whatIf = event.target.closest('[data-whatif]');
+  if (whatIf) {
+    const key = whatIf.dataset.whatif;
+    state.whatIf[key] = key === 'pct' ? Number(whatIf.value) : whatIf.value;
+    paint();
   }
 });
 
