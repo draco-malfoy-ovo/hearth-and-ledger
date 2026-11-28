@@ -12,23 +12,31 @@ the open. It is an entry in make.fun's
 **The five pages** (all in the top navigation, all live):
 
 - **Overview** — the month's income, spending, savings and what is
-  left to allocate; a one-line bar that subtracts spending and the
-  bills still to pay from income so the headline figures can be
-  checked against each other at a glance; a spending donut with its
-  legend, the five tightest budget-health bars, the next bills
-  coming out and the latest activity.
+  left to allocate; a warning strip when bills fall due within
+  three days; a one-line bar that subtracts spending and the bills
+  still to pay from income so the headline figures can be checked
+  against each other at a glance; three story cards that judge the
+  month — its pace against the plan, its one-off rows, its cost per
+  day and per person; a spending donut with its legend, the five
+  tightest budget-health bars, the next bills coming out, the
+  latest activity, and a day-by-day chart of both months' spending
+  building up.
 - **Budget** — one editable limit per category with live spent
   figures from the ledger and a month-on-month column against the
-  other month's books, plus the plan held up against the 50/30/20
-  rule of thumb in percents and dollars.
+  other month's books, the plan held up against the 50/30/20 rule
+  of thumb in percents and dollars, and a side-by-side bar view of
+  every category in both months.
 - **Ledger** — the month's transactions in full, with a category
   filter, a search box and an add-a-transaction form that counts
   toward every total the moment it is submitted.
 - **Goals** — four savings goals with progress rings, finish-date
-  projections and one-tap top-ups.
-- **Bills & reminders** — recurring bills with due-date countdowns;
-  marking one paid (or unpaid) updates every figure it feeds,
-  including the Overview.
+  projections and one-tap top-ups; a what-if panel that trims any
+  category by a chosen percent and moves a goal's finish date with
+  the freed money; and the once-a-year bills (school year, holidays,
+  insurance, car registration) paid monthly into sinking funds.
+- **Bills & reminders** — recurring bills with due-date countdowns
+  and warning colours inside three days; marking one paid (or
+  unpaid) updates every figure it feeds, including the Overview.
 
 Two months of books — October and November 2026 — are written out in
 full, and the month switcher in the header moves every page between
@@ -61,6 +69,11 @@ Everything on the site is live, and three clicks prove it:
    figure, the Budget page's category bar and the month-on-month
    column all move by exactly that much, because none of them is
    stored anywhere: they are all summed from the ledger, every time.
+4. **Play with the finish line.** On the *Goals* page, the what-if
+   panel starts at trimming Dining out by 20%: it frees $33 a month
+   at November's pace and moves the Lisbon trip's finish from April
+   2027 to March 2027. Change the category, the percent or the goal
+   and the verdict recomputes from the same live books.
 
 ## Run it
 
@@ -80,7 +93,7 @@ make.fun library.
 - `app/style.css` — the design system (paper, ink, one working green)
 - `app/data.js` — the books: categories, two months, bills, goals
 - `app/format.js` — money, dates, percents and clamping
-- `app/charts.js` — hand-drawn SVG donut, goal rings and meters
+- `app/charts.js` — hand-drawn SVG donut, goal rings, meters and cumulative curves
 - `app/views.js` — the five pages as functions of the shared state
 - `app/main.js` — state, hash routing and delegated event wiring
 - `docs/` — the before/after screenshots used in “Try it in 30 seconds”
